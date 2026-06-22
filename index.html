@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonprofit AI Toolkit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0F2347;
+      --blue: #1A4B8C;
+      --sky: #3B82F6;
+      --mint: #D4F5E9;
+      --cream: #F8F7F4;
+      --white: #FFFFFF;
+      --gray-100: #F1F0ED;
+      --gray-300: #D1CFC9;
+      --gray-500: #888580;
+      --gray-700: #4A4845;
+      --green: #0D7A4E;
+      --text: #1A1816;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--navy);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+    }
+
+    header .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-family: 'Fraunces', serif;
+      font-weight: 300;
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 em { font-style: italic; color: var(--sky); }
+
+    header p {
+      font-size: 15px;
+      color: #9BB4CC;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-300);
+      padding: 0 2rem;
+    }
+
+    .tab-btn {
+      padding: 1rem 1.5rem;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border: none;
+      background: transparent;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--blue); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    main {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-intro { margin-bottom: 1.75rem; }
+
+    .panel-intro h2 {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+
+    .panel-intro p { font-size: 14px; color: var(--gray-500); line-height: 1.6; }
+
+    .field { margin-bottom: 1.25rem; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+
+    input[type=text], textarea, select {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      padding: 10px 14px;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    input[type=text]:focus, textarea:focus, select:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+
+    .api-section {
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .api-section label { color: var(--navy); font-weight: 600; font-size: 13px; }
+
+    .api-section small {
+      display: block;
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    .run-btn {
+      width: 100%;
+      padding: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      background: var(--blue);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .run-btn:hover { background: var(--navy); }
+    .run-btn:active { transform: scale(0.99); }
+    .run-btn:disabled { background: var(--gray-300); cursor: not-allowed; }
+
+    .result-wrap { margin-top: 1.75rem; display: none; }
+    .result-wrap.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .result-header span {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    .copy-btn {
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--gray-300);
+      background: var(--white);
+      color: var(--gray-700);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover { background: var(--gray-100); }
+
+    .result-box {
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 12px;
+      color: var(--gray-500);
+      border-top: 1px solid var(--gray-300);
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">AI-Powered · Built for Nonprofits</p>
+  <h1>Nonprofit <em>AI</em> Toolkit</h1>
+  <p>Grant research and donor communications — powered by Claude AI to help mission-driven organizations do more with less.</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('grant', this)">🔍 Grant Research</button>
+  <button class="tab-btn" onclick="switchTab('email', this)">✉️ Donation Emails</button>
+</div>
+
+<main>
+
+  <div class="api-section">
+    <label for="api-key">Anthropic API Key</label>
+    <input type="text" id="api-key" placeholder="sk-ant-..." autocomplete="off" />
+    <small>Your key stays in your browser and is never stored or sent anywhere except Anthropic's API.</small>
+  </div>
+
+  <div class="panel active" id="panel-grant">
+    <div class="panel-intro">
+      <h2>Grant Research Assistant</h2>
+      <p>Describe your nonprofit and Claude will find tailored grant opportunities, explain why each fits, and give you tips to strengthen your applications.</p>
+    </div>
+    <div class="field">
+      <label for="g-mission">What does your nonprofit do?</label>
+      <textarea id="g-mission" placeholder="e.g. We provide free coding education to underserved youth in Las Vegas, NV..."></textarea>
+    </div>
+    <div class="field">
+      <label for="g-org">Organization size & location</label>
+      <input type="text" id="g-org" placeholder="e.g. Small nonprofit, Las Vegas, NV, founded 2020" />
+    </div>
+    <div class="field">
+      <label for="g-needs">Specific funding needs (optional)</label>
+      <input type="text" id="g-needs" placeholder="e.g. Program expansion, staff salaries, technology equipment" />
+    </div>
+    <button class="run-btn" id="grant-btn" onclick="runGrant()">Find grant opportunities →</button>
+    <div class="result-wrap" id="grant-wrap">
+      <div class="result-header">
+        <span>✓ Results ready</span>
+        <button class="copy-btn" onclick="copyResult('grant-result', this)">Copy results</button>
+      </div>
+      <div class="result-box" id="grant-result"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-email">
+    <div class="panel-intro">
+      <h2>Donation Thank-You Generator</h2>
+      <p>Enter your donor's details and Claude will write a personalized, heartfelt thank-you email — ready to send in seconds.</p>
+    </div>
+    <div class="field">
+      <label for="e-donor">Donor name</label>
+      <input type="text" id="e-donor" placeholder="e.g. Maria Johnson" />
+    </div>
+    <div class="field">
+      <label for="e-amount">Donation amount & date</label>
+      <input type="text" id="e-amount" placeholder="e.g. $500 on June 15, 2026" />
+    </div>
+    <div class="field">
+      <label for="e-org">Your organization name & mission</label>
+      <input type="text" id="e-org" placeholder="e.g. Code for Youth — free coding education for underserved kids" />
+    </div>
+    <div class="field">
+      <label for="e-impact">What will their donation support?</label>
+      <textarea id="e-impact" placeholder="e.g. Their gift will fund 3 months of after-school coding sessions for 20 students..."></textarea>
+    </div>
+    <div class="field">
+      <label for="e-tone">Tone</label>
+      <select id="e-tone">
+        <option value="warm and heartfelt">Warm & heartfelt</option>
+        <option value="professional and formal">Professional & formal</option>
+        <option value="enthusiastic and energetic">Enthusiastic & energetic</option>
+      </select>
+    </div>
+    <button class="run-btn" id="email-btn" onclick="runEmail()">Generate thank-you email →</button>
+    <div class="result-wrap" id="email-wrap">
+      <div class="result-header">
+        <span>✓ Email ready</span>
+        <button class="copy-btn" onclick="copyResult('email-result', this)">Copy email</button>
+      </div>
+      <div class="result-box" id="email-result"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Built by <a href="https://github.com/natuthe1634" target="_blank">Natnael Kebede</a> · Powered by <a href="https://anthropic.com" target="_blank">Anthropic Claude</a>
+</footer>
+
+<script>
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+  }
+
+  function getKey() {
+    const key = document.getElementById('api-key').value.trim();
+    if (!key) { alert('Please enter your Anthropic API key at the top.'); return null; }
+    return key;
+  }
+
+  async function callClaude(apiKey, prompt) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    const data = await res.json();
+    return data.content.map(b => b.text || '').join('');
+  }
+
+  async function runGrant() {
+    const key = getKey();
+    if (!key) return;
+    const mission = document.getElementById('g-mission').value.trim();
+    if (!mission) { alert('Please describe your nonprofit mission.'); return; }
+    const org = document.getElementById('g-org').value.trim();
+    const needs = document.getElementById('g-needs').value.trim();
+    const btn = document.getElementById('grant-btn');
+    const wrap = document.getElementById('grant-wrap');
+    const result = document.getElementById('grant-result');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Researching grants...';
+    wrap.classList.add('visible');
+    result.textContent = 'Finding relevant opportunities...';
+    try {
+      const text = await callClaude(key, `You are a nonprofit grant research expert. A nonprofit needs help finding grant funding.
+
+Mission & focus: ${mission}
+Organization: ${org || 'Not specified'}
+Funding needs: ${needs || 'General operating support'}
+
+Please provide:
+1. 6 specific grant opportunities well-suited to this nonprofit — include funder name, grant name, typical award range, deadline if known, and why it's a good fit.
+2. 3 tips to strengthen their grant applications.
+3. 2-3 grant databases or resources they should bookmark.
+
+Be specific and practical. Format clearly.`);
+      result.textContent = text;
+    } catch(e) {
+      result.textContent = 'Something went wrong: ' + e.message + '\n\nCheck your API key and try again.';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Find grant opportunities →';
+  }
+
+  async function runEmail() {
+    const key = getKey();
+    if (!key) return;
+    const donor = document.getElementById('e-donor').value.trim();
+    const amount = document.getElementById('e-amount').value.trim();
+    const org = document.getElementById('e-org').value.trim();
+    if (!donor || !amount || !org) { alert('Please fill in donor name, amount, and organization name.'); return; }
+    const impact = document.getElementById('e-impact').value.trim();
+    const tone = document.getElementById('e-tone').value;
+    const btn = document.getElementById('email-btn');
+    const wrap = document.getElementById('email-wrap');
+    const result = document.getElementById('email-result');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Writing email...';
+    wrap.classList.add('visible');
+    result.textContent = 'Crafting your personalized thank-you...';
+    try {
+      const text = await callClaude(key, `You are an expert nonprofit communications writer. Write a personalized donor thank-you email with a ${tone} tone.
+
+Donor name: ${donor}
+Donation: ${amount}
+Organization: ${org}
+Impact of their gift: ${impact || 'Supporting our mission and programs'}
+
+Write a complete email with a subject line. Make it genuine and specific — not generic. Show the donor their gift truly matters. Keep it under 250 words.`);
+      result.textContent = text;
+    } catch(e) {
+      result.textContent = 'Something went wrong: ' + e.message + '\n\nCheck your API key and try again.';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Generate thank-you email →';
+  }
+
+  function copyResult(id, btn) {
+    navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = 'Copy results', 2000);
+    });
+  }
+</script>
+</body>
+</html>
